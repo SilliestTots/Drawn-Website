@@ -1,0 +1,651 @@
+/* Layout containers */
+.page-container,
+.dashboard-container {
+    display: flex;
+    gap: var(--gap, 1rem);
+    margin-top: calc(var(--gap, 1rem) - 0.25rem);
+    align-items: flex-start;
+    justify-content: flex-start; /* ensure items start from left */
+}
+
+/* Dashboard grid: predictable two-column layout for dashboards */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: var(--gap, 1rem);
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+}
+
+.sidebar {
+    flex: 0 0 220px; /* narrower, consistent sidebar width */
+    max-width: 260px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    padding: 0.9rem 1rem;
+    border-radius: calc(var(--radius) - 4px);
+    box-shadow: 0 8px 24px var(--shadow);
+    color: var(--text);
+    backdrop-filter: blur(6px) saturate(120%);
+    align-self: flex-start; /* don't stretch vertically */
+}
+
+/* Sidebar nav styling */
+.sidebar h3 { margin-top: 0; color: var(--accent); }
+.sidebar nav a { display: block; color: var(--accent); padding: 0.35rem 0; }
+.sidebar nav a:hover { color: var(--highlight); }
+
+.main-content h3 { color: var(--accent); margin-top: 0; }
+
+.main-content {
+    flex: 1; /* takes remaining space */
+    background: var(--card-bg, rgba(255,255,255,0.7));
+    padding: 1rem 1.25rem;
+    border-radius: calc(var(--radius) - 2px);
+    box-shadow: 0 8px 30px var(--shadow);
+    backdrop-filter: blur(4px);
+    min-width: 0; /* allow content to shrink properly inside flex */
+}
+
+/* Image preview styles used on edit profile pages */
+.image-preview-wrap { display:flex; gap:1rem; align-items:center; margin-bottom:1rem; flex-wrap:wrap; }
+.cover-preview { width: 520px; max-width:60%; height: 260px; border-radius: calc(var(--radius) + 4px); object-fit:cover; box-shadow: 0 10px 30px rgba(0,0,0,0.06); }
+.profile-preview { width: 120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid rgba(255,255,255,0.6); box-shadow:0 6px 18px rgba(0,0,0,0.06); }
+.preview-label { color: rgba(44,46,58,0.55); font-size:0.95rem; }
+
+/* Tighten form widths */
+form { max-width: 720px; margin: 0 auto; }
+
+/* Headline sizing for homepage and compact pages */
+h1 { font-size: 1.6rem; text-align: center; margin: 0.5rem 0 1rem; color: var(--text); }
+
+/* Utility float used in some templates */
+.float { float: right; margin-left: 1rem; }
+
+
+/* =========================
+   DREAMY COLOR PALETTE & VARIABLES
+   ========================= */
+:root {
+    /* Default (light) theme values */
+    --bg: #f7f3fb;
+    --bg-gradient: #eef4ff;
+    --text: #2c2e3a;
+    --accent: #d7b4db;
+    --highlight: #a4c3f8;
+    --card-bg: rgba(255,255,255,0.65);
+    --glass-bg: rgba(255,255,255,0.4);
+    --shadow: rgba(44, 46, 58, 0.06);
+    --radius: 16px;
+    --gap: 0.8rem;
+    /* global site max width used for wider covers */
+    --site-max-width: 1600px;
+    /* preferred content width for profile header (keeps cover + card aligned) */
+    --profile-width: 1100px;
+    /* explicit cover crop size for leaderboard (default) */
+    --cover-width: 728px;
+    --cover-height: 90px;
+    --transition-fast: 0.22s;
+    /* unified hover color for buttons (soft pastel) */
+    --btn-hover: #4a90e2; /* solid soft blue on hover */
+}
+
+/* Theme overrides */
+/* (light uses :root defaults; dark overrides below) */
+body[data-theme="dark"] {
+    --bg: #2c2c3a;
+    --text: #f3f4f8;
+    --accent: #a97fb0;
+    --highlight: #7faaff;
+    --shadow: rgba(0, 0, 0, 0.3);
+}
+.site-footer {
+    margin-top: auto;
+    padding: 1.25rem 0;
+    color: #ffffff;
+    background: linear-gradient(180deg, rgba(255, 244, 255, 0.18), rgba(220, 200, 240, 0.22));
+    background-color: rgba(200,170,220,0.08);
+    box-shadow: 0 -8px 36px rgba(120,70,120,0.06), inset 0 1px 0 rgba(255,255,255,0.02);
+    text-align: center;
+    position: relative;
+    backdrop-filter: blur(6px) saturate(110%);
+    -webkit-backdrop-filter: blur(6px) saturate(110%);
+    border-top: 1px solid rgba(255,255,255,0.06);
+}
+.site-footer::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -18px;
+    width: 64px;
+    height: 18px;
+    border-radius: 0 0 32px 32px / 0 0 18px 18px;
+    background: radial-gradient(closest-side, rgba(255,255,255,0.12), rgba(255,255,255,0));
+    pointer-events: none;
+}
+
+.site-footer a { color: rgba(255,255,255,0.95); text-decoration: underline; }
+
+body {
+    margin: 0;
+    padding: 0;
+    transition: background 0.4s ease, color 0.35s ease;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    color: var(--text);
+    background: linear-gradient(180deg, var(--bg), var(--bg-gradient));
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Links (combined rules, consistent behavior) */
+a {
+    text-decoration: none;
+    color: var(--accent);
+    transition: color var(--transition-fast) ease, transform var(--transition-fast) ease;
+}
+
+a:hover,
+a:focus {
+    color: var(--highlight);
+    transform: translateY(-2px);
+}
+
+/* =========================
+   HEADER & NAV
+   ========================= */
+.site-header {
+    background-color: var(--accent);
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    padding: 0.6rem 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* Small toggle buttons in navbar */
+.nav-toggle { padding: 0.35rem 0.6rem; font-size: 0.85rem; margin-left: 0.5rem; }
+.nav-toggle.active { box-shadow: 0 6px 16px rgba(0,0,0,0.08); filter: brightness(0.95); }
+
+.navbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.nav-logo { font-weight: 700; font-size: 1.25rem; color: #fff; }
+.nav-links { display: flex; align-items: center; gap: 0.5rem; }
+.nav-user { color: #fff; }
+/* Pill-style nav buttons to improve visibility on gradient header */
+.nav-btn {
+    display: inline-block;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(245,245,250,0.95));
+    color: var(--accent);
+    box-shadow: 0 6px 18px rgba(30,20,60,0.06);
+    border: 1px solid rgba(0,0,0,0.04);
+    text-decoration: none;
+    font-weight: 600;
+    transition: transform var(--transition-fast) ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+.nav-btn:hover, .nav-btn:focus, .nav-btn:active, .nav-btn:focus-visible {
+    transform: translateY(-1px);
+    background: var(--btn-hover);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(30,20,60,0.06);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.nav-btn.logout { background: transparent; color: #fff; border-color: rgba(255,255,255,0.1); box-shadow: none; }
+.site-footer {
+    margin-top: auto;
+    padding: 0.6rem 0;
+    color: var(--text);
+    background: linear-gradient(180deg, rgba(245,240,250,0.6), rgba(230,220,240,0.55));
+    /* subtle pastel tint using the accent color */
+    background-image: linear-gradient(180deg, rgba(245,240,250,0.6), rgba(230,220,240,0.55)), linear-gradient(180deg, rgba(215,180,219,0.06), rgba(215,180,219,0.02));
+    box-shadow: 0 -6px 24px rgba(100,60,100,0.04), inset 0 1px 0 rgba(255,255,255,0.03);
+    text-align: center;
+    position: relative;
+    backdrop-filter: blur(4px) saturate(105%);
+    -webkit-backdrop-filter: blur(4px) saturate(105%);
+    border-top: 1px solid rgba(215,180,219,0.18);
+    font-size: 0.92rem;
+}
+.site-footer::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -12px;
+    width: 44px;
+    height: 12px;
+    border-radius: 0 0 24px 24px / 0 0 12px 12px;
+    background: radial-gradient(closest-side, rgba(255,255,255,0.08), rgba(255,255,255,0));
+    pointer-events: none;
+}
+.site-footer a { color: rgba(44,46,58,0.9); text-decoration: underline; }
+
+/* Centered-page form tweaks: narrower, consistent label/input spacing */
+.centered-page form { max-width: 420px; margin: 0.6rem auto; padding: 0.75rem; box-sizing: border-box; }
+.centered-page label { display: block; margin-bottom: 0.35rem; font-weight: 600; color: var(--text); }
+.centered-page input, .centered-page select, .centered-page textarea { width: 100%; box-sizing: border-box; }
+.centered-page p { text-align: center; }
+/* =========================
+    CONTENT AREA
+    ========================= */
+.content-area { max-width: 980px; margin: 1.5rem auto; padding: 0 1rem; }
+
+/* =========================
+   FLASH MESSAGES
+   ========================= */
+.flash-message {
+    max-width: var(--site-max-width);
+    margin: 0.9rem auto;
+    padding: 0.65rem 1rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    box-shadow: 0 8px 20px rgba(20,20,40,0.06);
+    font-weight: 600;
+    color: #fff;
+}
+.flash-message::before { font-size: 1.05rem; }
+.flash-message.success { background: linear-gradient(90deg, rgba(74,144,226,0.95), rgba(107,180,255,0.95)); }
+.flash-message.info { background: linear-gradient(90deg, rgba(164,195,248,0.95), rgba(215,180,219,0.92)); color: rgba(20,20,40,0.95); }
+.flash-message.danger, .flash-message.error { background: linear-gradient(90deg, rgba(235,94,94,0.95), rgba(224,110,110,0.95)); }
+.flash-message.warning { background: linear-gradient(90deg, rgba(255,186,84,0.95), rgba(255,160,60,0.95)); color: rgba(20,20,40,0.95); }
+.flash-message.success::before { content: '✔︎'; }
+.flash-message.info::before { content: 'ℹ︎'; }
+.flash-message.danger::before, .flash-message.error::before { content: '⚠︎'; }
+.flash-message.warning::before { content: '⚑'; }
+
+/* =========================
+   DASHBOARD POLISH
+   ========================= */
+.dashboard-grid { align-items: start; gap: 1.4rem; }
+.sidebar { padding: 1rem; border-radius: calc(var(--radius) - 6px); }
+.sidebar nav a { display: block; padding: 0.6rem 0.8rem; border-radius: 8px; color: var(--text); background: transparent; transition: background 0.18s ease, transform 0.12s ease; }
+.sidebar nav a:hover { background: linear-gradient(90deg, rgba(245,245,255,0.6), rgba(235,230,245,0.6)); transform: translateX(4px); color: var(--accent); }
+.main-content { padding: 1.25rem; }
+.main-content h3 { margin-top: 0; }
+.user-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.user-list li { background: var(--card-bg); padding: 0.7rem 0.9rem; border-radius: 10px; box-shadow: 0 8px 20px var(--shadow); display:flex; justify-content:space-between; align-items:center; }
+.user-list li .meta { color: rgba(44,46,58,0.7); font-size: 0.92rem; }
+.dashboard-actions { display:flex; gap:0.6rem; align-items:center; }
+
+@media (max-width: 900px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .sidebar { width: 100%; }
+}
+
+/* =========================
+   ARTIST DASHBOARD SPECIFIC
+   ========================= */
+.stats-row { display:flex; gap:1rem; margin-bottom:1rem; justify-content:flex-start; align-items:stretch; }
+.stat-card { background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(250,250,255,0.9)); padding:0.9rem 1rem; border-radius:12px; box-shadow:0 8px 20px rgba(20,20,40,0.04); min-width:120px; display:flex; flex-direction:column; align-items:flex-start; }
+.stat-num { font-size:1.45rem; font-weight:800; color:var(--accent); }
+.stat-label { font-size:0.9rem; color: rgba(44,46,58,0.75); }
+
+.dashboard-list { list-style:none; padding:0; margin:0 0 1.2rem 0; display:grid; gap:0.75rem; }
+.dashboard-list li { background: var(--card-bg); padding:0.6rem; border-radius:10px; box-shadow: 0 6px 18px var(--shadow); display:flex; gap:0.75rem; align-items:center; }
+.dashboard-list li.empty { text-align:center; color: rgba(44,46,58,0.65); padding:1rem; }
+.dashboard-thumb { width:96px; height:72px; object-fit:cover; border-radius:8px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+.dashboard-thumb.placeholder { background: linear-gradient(90deg, rgba(230,230,245,0.6), rgba(240,240,250,0.6)); display:inline-block; }
+.art-left { flex:0 0 100px; }
+.art-right { flex:1; display:flex; flex-direction:column; }
+.art-title { font-weight:700; color: var(--text); }
+.art-meta { color: rgba(44,46,58,0.75); margin-top:0.35rem; }
+.item-title { font-weight:700; }
+.item-meta { color: rgba(44,46,58,0.72); font-size:0.95rem; margin-top:0.25rem; }
+
+@media (max-width: 900px) {
+    .stats-row { flex-direction: column; gap:0.6rem; }
+    .stat-card { width: 100%; }
+    .dashboard-list li { flex-direction: row; }
+}
+
+/* -------------------------
+   HOME / HERO SECTION
+   ------------------------- */
+.hero {
+    background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(245,245,252,0.6));
+    border-radius: calc(var(--radius) - 6px);
+    box-shadow: 0 10px 30px rgba(20,20,40,0.04);
+    padding: 2.5rem 1rem;
+    margin: 1.25rem 0 2rem 0;
+}
+.hero h1 {
+    font-size: 2rem;
+    margin: 0 0 0.6rem 0;
+    color: var(--text);
+    letter-spacing: 0.2px;
+}
+.hero p { max-width: 820px; margin: 0.25rem auto 1rem auto; color: rgba(44,46,58,0.75); }
+.hero .nav-btn { padding: 0.7rem 1.2rem; font-size: 1rem; }
+
+/* Eye-catching hero decorations */
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(1200px 400px at 10% 10%, rgba(74,144,226,0.06), transparent 18%),
+                radial-gradient(900px 300px at 90% 80%, rgba(169,127,176,0.04), transparent 22%),
+                linear-gradient(180deg, rgba(255,255,255,0.65), rgba(245,245,252,0.6));
+}
+.hero-title {
+    font-weight: 800;
+    font-size: 2.2rem;
+    background: linear-gradient(90deg, #4a90e2, #a97fb0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.35rem;
+    animation: fadeUp 600ms ease both;
+}
+.hero-sub { font-size: 1.05rem; color: rgba(44,46,58,0.78); animation: fadeUp 700ms 120ms ease both; }
+.hero-ctas { display: flex; justify-content: center; gap: 0.9rem; flex-wrap: wrap; margin-top: 1rem; }
+.nav-btn--primary { background: linear-gradient(90deg,#4a90e2,#6fb1ff); color:#fff; box-shadow: 0 10px 28px rgba(74,144,226,0.12); }
+.nav-btn--primary:hover { transform: translateY(-3px) scale(1.02); }
+
+/* subtle animation */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity:1; transform: none; } }
+
+/* Gallery/card polish */
+.artwork-card { transition: transform 220ms ease, box-shadow 220ms ease; }
+.artwork-card:hover { transform: translateY(-8px); box-shadow: 0 18px 40px rgba(30,20,60,0.08); }
+.artwork-card .artwork-thumb { transition: transform 220ms ease; }
+.artwork-card:hover .artwork-thumb { transform: scale(1.02); }
+.muted { color: rgba(44,46,58,0.65); font-size: 0.88rem; }
+
+/* small responsive tweaks */
+@media (max-width: 900px) {
+    .hero { padding: 2rem 1rem; }
+    .hero-title { font-size: 1.6rem; }
+}
+
+/* -------------------------
+   FEATURED / GALLERY TWEAKS
+   ------------------------- */
+.artwork-gallery { gap: 1.25rem; }
+.artwork-card { display: flex; flex-direction: column; align-items: center; padding: 0.9rem; min-height: 220px; }
+.artwork-card h3 { margin-top: 0.6rem; color: var(--accent); font-size: 1.05rem; }
+.artwork-card p { margin: 0.4rem 0 0.8rem 0; color: rgba(44,46,58,0.68); font-size: 0.88rem; }
+.artwork-card .nav-btn { margin-top: auto; padding: 0.45rem 0.85rem; font-size: 0.9rem; }
+.artwork-thumb { height: 160px; border-radius: calc(var(--radius) - 8px); }
+
+/* center section headings consistently */
+.content-area h2 { text-align: center; margin-bottom: 1rem; color: var(--accent); }
+
+@media (max-width: 900px) {
+    .hero h1 { font-size: 1.6rem; }
+    .artwork-card { min-height: 200px; }
+}
+
+/* Make page content expand so footer sits at bottom */
+main, .site-main, .content-area { flex: 1 0 auto; }
+
+/* Centered page helper: for pages with small content (home, login, profiles) */
+.page-container .centered-page {
+    width: 100%;
+    min-height: calc(100vh - 130px); /* approximate header+footer combined */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    padding: 1rem 0;
+}
+
+/* Constrain the main/site wrapper so dashboard content is centered
+   and the sidebar sits to the left of the main column. */
+.site-main {
+    width: 100%;
+    max-width: var(--site-max-width); /* allow wider header so cover appears longer */
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    box-sizing: border-box;
+}
+
+/* =========================
+    FOOTER
+    ========================= */
+
+/* =========================
+   FORMS
+   ========================= */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    background: linear-gradient(180deg, var(--card-bg), rgba(255,255,255,0.55));
+    padding: 1.75rem;
+    border-radius: calc(var(--radius) - 2px);
+    box-shadow: 0 10px 30px var(--shadow);
+}
+
+/* Broad input selector to cover most form controls */
+input[type="text"], input[type="email"], input[type="password"], input[type="file"], textarea, select {
+    padding: 0.8rem;
+    border-radius: 10px;
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: border var(--transition-fast) ease, box-shadow var(--transition-fast) ease, transform var(--transition-fast) ease;
+}
+
+input:focus, textarea:focus, select:focus {
+    border: 2px solid var(--highlight);
+    outline: none;
+    box-shadow: 0 2px 6px var(--shadow);
+}
+
+button {
+    padding: 0.85rem 1.25rem;
+    border-radius: calc(var(--radius) + 2px);
+    border: none;
+    background: linear-gradient(180deg, var(--accent), var(--highlight));
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(127, 106, 142, 0.12);
+    transition: transform var(--transition-fast) ease, filter 0.25s ease;
+}
+button:hover, button:focus { transform: translateY(-2px); filter: brightness(1.02); }
+
+/* unify hover/focus for regular buttons too */
+button:hover, button:focus, button:active, button:focus-visible {
+    background: var(--btn-hover);
+    color: #fff;
+}
+
+/* Profile header (cover + overlapping avatar) */
+.profile-header { width: 100%; max-width: var(--site-max-width); margin: 0 auto 1.5rem; box-sizing: border-box; position: relative; display: flex; flex-direction: column; align-items: center; }
+.cover-wrap { position: relative; overflow: visible; /* center wrapper to match cropped cover */
+    width: var(--cover-width);
+    max-width: 100%;
+    margin: 0 auto;
+}
+/* make the cover visually centered and constrained to --profile-width so the
+   profile-info can match it exactly; keeps cover centered even inside wider site */
+.cover-wrap .cover-photo {
+    /* crop to leaderboard ad size by default, centered inside page.
+       It will scale down on smaller viewports but remain centered. */
+    width: var(--cover-width);
+    max-width: 100%;
+    height: var(--cover-height);
+    object-fit: cover;
+    display: block;
+    margin: 0 auto; /* center the image */
+    border-radius: calc(var(--radius) / 1.5);
+}
+.cover-wrap .profile-avatar { position: absolute; left: 50%; transform: translateX(-50%); bottom: -40px; z-index: 6; }
+.cover-wrap .profile-avatar .profile-photo { width: 110px; height: 110px; border-radius: 50%; border: 5px solid var(--bg); box-shadow: 0 10px 28px rgba(20,20,40,0.12); background: var(--bg); }
+.profile-header {
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center; /* center the whole header horizontally */
+    flex-direction: column;
+}
+.profile-info {
+    position: relative; /* below the cover */
+    margin: 6px auto 0 auto;
+    z-index: 4;
+    background: rgba(255,255,255,0.98);
+    /* compact padding and spacing to avoid 'fat' look */
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    box-shadow: 0 6px 12px rgba(10,10,30,0.04);
+    /* make the card same width as the cropped cover and center it */
+    width: var(--cover-width);
+    max-width: 100%;
+    text-align: left;
+    display: block;
+}
+.profile-info h2 { margin: 0 0 0.15rem 0; font-size: 1.15rem; }
+.profile-meta { color: rgba(44,46,58,0.85); font-size: 1rem; margin-bottom: 0.35rem; font-weight: 500; }
+.profile-details { color: rgba(44,46,58,0.85); font-size: 0.95rem; line-height: 1.35; }
+.profile-info h2 { margin: 0; font-size: 1.4rem; }
+.profile-meta { color: rgba(44,46,58,0.6); font-size: 0.95rem; }
+
+@media (max-width: 1000px) {
+    /* responsive: let the cover fill available width on smaller screens */
+    .cover-wrap { width: 100%; padding: 0 1rem; }
+    .cover-wrap .cover-photo { width: 100%; height: auto; aspect-ratio: var(--cover-width) / var(--cover-height); }
+    .cover-wrap .profile-avatar { left: 50%; transform: translateX(-50%); bottom: -36px; }
+    .cover-wrap .profile-avatar .profile-photo { width: 100px; height: 100px; }
+    .profile-header { margin-bottom: 72px; }
+    .profile-info { margin-top: 10px; width: calc(100% - 2rem); max-width: 620px; padding: 0.45rem 0.65rem; }
+}
+
+@media (max-width: 800px) {
+    .cover-wrap .cover-photo { height: auto; width: 100%; aspect-ratio: var(--cover-width) / var(--cover-height); }
+    .cover-wrap .profile-avatar { left: 50%; transform: translateX(-50%); bottom: -38px; }
+    .cover-wrap .profile-avatar .profile-photo { width: 92px; height: 92px; }
+    .profile-header { margin-bottom: 64px; }
+    .profile-info { position: static; margin: 0.6rem auto; transform: none; min-width: auto; display: block; text-align: center; padding: 0.45rem 0.6rem; }
+    .profile-info h2 { font-size: 1.1rem; }
+}
+
+/* Artwork gallery */
+.artwork-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; align-items: start; }
+.artwork-card { background: var(--card-bg); padding: 0.75rem; border-radius: calc(var(--radius) - 6px); box-shadow: 0 8px 24px var(--shadow); text-align: center; }
+.artwork-card img.artwork-thumb { width: 100%; height: 160px; object-fit: cover; border-radius: calc(var(--radius) - 8px); display: block; margin: 0 auto 0.5rem; }
+.artwork-card h3 { margin: 0.35rem 0 0.45rem; font-size: 1rem; color: var(--accent); }
+
+/* Upload artwork form tweaks */
+.upload-form { max-width: 720px; margin: 0.6rem auto; padding: 1rem; }
+.upload-form label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+.upload-form input[type="file"] { padding: 0.35rem 0; }
+
+/* Make interactive elements keyboard-focus-visible for accessibility */
+button:focus, a:focus { box-shadow: 0 0 0 3px rgba(127,170,255,0.15); }
+
+/* =========================
+   PROFILE & COVER PHOTO
+   ========================= */
+.cover-photo {
+    border-radius: calc(var(--radius) + 4px);
+    box-shadow: 0 12px 40px rgba(40,30,70,0.08);
+    max-height: 300px;
+    object-fit: cover;
+    width: 100%;
+}
+.profile-photo {
+    border-radius: 50%;
+    border: 3px solid var(--highlight);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+}
+
+/* =========================
+   ARTIST DASHBOARD
+   ========================= */
+.heading, h2, h3 { color: var(--accent); margin-bottom: 0.9rem; letter-spacing: 0.2px; font-weight:700; }
+
+/* Reduce large heading left spacing on dashboard-type pages */
+h2 { margin-left: 0; font-size: 1.6rem; }
+
+.link { display: inline-block; margin-right: 1rem; margin-bottom: 0.5rem; transition: color var(--transition-fast) ease, transform var(--transition-fast) ease; }
+.link:hover { transform: translateY(-2px); color: var(--highlight); }
+
+/* =========================
+   RESPONSIVE
+   ========================= */
+@media (max-width: 900px) {
+    .page-container, .dashboard-container { flex-direction: column; }
+    .sidebar { flex: none; width: 100%; max-width: none; }
+}
+
+@media (max-width: 600px) {
+    .cover-photo { max-height: 200px; }
+    .profile-photo { width: 100px; height: 100px; }
+    form { padding: 1rem; }
+}
+
+/* =========================
+   ADMIN-SPECIFIC STYLES
+   ========================= */
+/* make the sidebar admin nav visually distinct and touch-friendly */
+.sidebar nav.admin-nav a {
+    display: block;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+    transition: background 180ms ease, color 150ms ease, transform 150ms ease;
+}
+.sidebar nav.admin-nav a:hover {
+    background: linear-gradient(90deg, rgba(245,245,255,0.6), rgba(235,230,245,0.6));
+    color: var(--highlight);
+    transform: translateX(4px);
+}
+
+/* table used on manage_users page */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 24px var(--shadow);
+}
+.table thead { background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(245,245,252,0.6)); }
+.table thead th {
+    text-align: left;
+    padding: 0.85rem 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.table tbody td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(0,0,0,0.03);
+    color: rgba(44,46,58,0.85);
+    vertical-align: middle;
+}
+.table tbody tr:last-child td { border-bottom: none; }
+
+/* Button primitives for admin pages (match main buttons but smaller) */
+.btn { display:inline-block; padding:0.45rem 0.7rem; border-radius:8px; text-decoration:none; font-weight:700; color:#fff; }
+.btn.small { padding:0.35rem 0.6rem; font-size:0.88rem; }
+.btn.warning, .btn.btn-warning { background: linear-gradient(90deg, #f5a623, #ffb84d); color: #2b2b2b; }
+.btn.danger, .btn.btn-danger { background: linear-gradient(90deg, #e85a5a, #ff6b6b); }
+.btn.success, .btn.btn-success { background: linear-gradient(90deg, #5bb36b, #79d38b); }
+.btn.btn-warning:hover, .btn.warning:hover { filter: brightness(0.98); transform: translateY(-2px); }
+.btn.btn-danger:hover, .btn.danger:hover { filter: brightness(0.98); transform: translateY(-2px); }
+.btn.btn-success:hover, .btn.success:hover { filter: brightness(0.98); transform: translateY(-2px); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(20,20,40,0.06); }
+
+/* Register admin form tweaks to match dashboard look */
+.centered-page h2, .main-content h2 { margin-top: 0; }
+.main-content form { max-width: 520px; margin: 0.25rem 0; }
+.main-content form label { font-weight: 700; color: rgba(44,46,58,0.85); }
+.main-content form input { background: #fff; }
+
+@media (max-width: 900px) {
+    .table thead th, .table tbody td { padding: 0.65rem 0.6rem; }
+}
+

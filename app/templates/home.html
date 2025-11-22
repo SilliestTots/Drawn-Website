@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+
+<main class="site-main">
+    <!-- HERO SECTION -->
+    <section class="hero" style="text-align:center; padding:4rem 1rem; background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+        <h1 style="font-size:3rem; margin-bottom:1rem; font-weight:bold; color:#2c2e3a;">Drawn</h1>
+        <p style="font-size:1.25rem; color: rgba(44,46,58,0.75); margin-bottom:2rem;">
+            Bringing imagination to life, one artwork at a time.
+        </p>
+        <blockquote style="font-style:italic; color: rgba(44,46,58,0.65); max-width:600px; margin:0 auto 2rem auto;">
+            "Art speaks where words are unable to explain." — <strong>Unknown</strong>
+        </blockquote>
+        <blockquote style="font-style:italic; color: rgba(44,46,58,0.65); max-width:600px; margin:0 auto 2rem auto;">
+            "Creativity takes courage." — <strong>Henri Matisse</strong>
+        </blockquote>
+        <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+            <a href="{{ url_for('general_bp.browse_artists') }}" class="nav-btn">Browse Artists</a>
+            <a href="{{ url_for('general_bp.register') }}" class="nav-btn">Become an Artist</a>
+        </div>
+    </section>
+
+    <!-- FEATURED ARTISTS -->
+    <section class="content-area">
+        <h2 style="text-align:center; margin-bottom:1.5rem;">Featured Artists</h2>
+        <div class="artwork-gallery">
+            {% for artist in featured_artists %}
+            <div class="artwork-card">
+                <img src="{{ url_for('static', filename=artist.avatar) }}" alt="{{ artist.name }}" class="artwork-thumb">
+                <h3>{{ artist.name }}</h3>
+                <p style="font-size:0.85rem; color: rgba(44,46,58,0.65);">{{ artist.artstyle }}</p>
+                <a href="{{ url_for('general_bp.artist_profile', artist_id=artist.id) }}" class="nav-btn">View Profile</a>
+            </div>
+            {% else %}
+            <p style="text-align:center; color: rgba(44,46,58,0.65);">No featured artists available at the moment.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- SAMPLE ARTWORKS -->
+    <section class="content-area">
+        <h2 style="text-align:center; margin-bottom:1.5rem;">Sample Commissions</h2>
+        <div class="artwork-gallery">
+            {% for artwork in sample_artworks %}
+            <div class="artwork-card">
+                <img src="{{ url_for('static', filename=artwork.image_path) }}" alt="{{ artwork.title }}" class="artwork-thumb">
+                <h3>{{ artwork.title }}</h3>
+                <p style="font-size:0.85rem; color: rgba(44,46,58,0.65);">by {{ artwork.artist_name }}</p>
+            </div>
+            {% else %}
+            <p style="text-align:center; color: rgba(44,46,58,0.65);">No sample artworks available at the moment.</p>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+
+{% endblock %}
+

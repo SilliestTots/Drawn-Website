@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My Artworks{% endblock %}
+
+{% block content %}
+<h2>{{ current_user.name }}'s Artworks</h2>
+
+{% if artworks %}
+    <div class="artwork-gallery">
+        {% for artwork in artworks %}
+            <div class="artwork-card">
+                <img class="artwork-thumb" src="{{ url_for('static', filename=artwork.image) }}" alt="{{ artwork.title }}">
+                <h3>{{ artwork.title }}</h3>
+                <p>Price: ₱{{ artwork.price }}</p>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>No artworks uploaded yet. <a href="{{ url_for('artist_bp.upload_artwork') }}">Upload your first artwork</a></p>
+{% endif %}
+
+<a href="{{ url_for('artist_bp.upload_artwork') }}">Upload New Artwork</a>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Edit User{% endblock %}
+
+{% block content %}
+<div class="centered-page" style="max-width:720px; padding:1rem;">
+  <h2>Edit User</h2>
+  <form method="POST">
+    <label>Name:
+      <input type="text" name="name" value="{{ user.name }}" required>
+    </label>
+
+    <label>Email:
+      <input type="email" name="email" value="{{ user.email }}" required>
+    </label>
+
+    <!-- Role editing removed. Administrators manage roles from the Users section in the Admin navigation. -->
+
+    <div style="margin-top:0.6rem; display:flex; gap:0.6rem;">
+      <button type="submit" class="nav-btn">Save</button>
+      <a href="{{ url_for('admin_bp.admin_dashboard') }}" class="nav-btn logout">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

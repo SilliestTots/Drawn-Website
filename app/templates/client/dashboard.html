@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Client Dashboard{% endblock %}
+
+{% block content %}
+<h2>Client Dashboard</h2>
+
+<div class="dashboard-grid">
+  <aside class="sidebar" aria-label="Dashboard navigation">
+    <h3>Navigation</h3>
+    <nav>
+      <a href="{{ url_for('client_bp.client_profile') }}">View Profile</a>
+      <a href="{{ url_for('client_bp.edit_client_profile') }}">Edit Profile</a>
+      <a href="{{ url_for('client_bp.commissions') }}">Commissions</a>
+      <a href="{{ url_for('client_bp.commission_form') }}">Add Commission</a>
+    </nav>
+  </aside>
+
+  <section class="main-content">
+    {% block dashboard_main %}
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num">{{ commissions|length }}</div>
+        <div class="stat-label">Commissions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ orders|length }}</div>
+        <div class="stat-label">Orders</div>
+      </div>
+    </div>
+
+    <h3>Your Commissions Posted</h3>
+    <ul class="dashboard-list commissions-list">
+      {% for c in commissions %}
+        <li>
+          <div class="item-title">{{ c.title }}</div>
+          <div class="item-meta">{{ c.status }} • Budget: ${{ c.budget }}</div>
+        </li>
+      {% else %}
+        <li class="empty">No commissions posted yet.</li>
+      {% endfor %}
+    </ul>
+
+    <h3>Your Orders</h3>
+    <ul class="dashboard-list orders-list">
+      {% for o in orders %}
+        <li>
+          <div class="item-title">{{ o.artwork.title }}</div>
+          <div class="item-meta">Status: {{ o.status }} • Qty: {{ o.quantity }}</div>
+        </li>
+      {% else %}
+        <li class="empty">No orders yet.</li>
+      {% endfor %}
+    </ul>
+
+    {% endblock %}
+  </section>
+</div>
+{% endblock %}

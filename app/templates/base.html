@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Drawn Web{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="site-body" data-theme="light">
+
+    <!-- HEADER -->
+    <header class="site-header fade-in">
+        <nav class="navbar">
+            <a href="{{ url_for('general_bp.home') }}" class="nav-logo">Drawn Web</a>
+            <div class="nav-links">
+                {% if current_user.is_authenticated %}
+                    <span class="nav-user float">
+                        {{ current_user.name }} <small>({{ current_user.role }})</small>
+                    </span>
+                    <a href="{{ url_for('general_bp.logout') }}" class="nav-btn logout">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('general_bp.login') }}" class="nav-btn">Login</a>
+                    <a href="{{ url_for('general_bp.register') }}" class="nav-btn">Register</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="site-main">
+        <div class="content-area fade-in">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, msg in messages %}
+                        <div class="flash-message {{ category }}">{{ msg }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="page-container">
+                <!-- This is where child templates insert their content -->
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer fade-in">
+        <p>© 2025 Drawn Web</p>
+    </footer>
+    <!-- layout toggles removed; preferences not exposed in header -->
+</body>
+</html>

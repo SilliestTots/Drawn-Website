@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+
+<main class="site-main" style="padding:4rem 1rem;">
+
+    <h1 style="text-align:center; margin-bottom:2rem;">Commissions</h1>
+
+    <div style="display:flex; justify-content:center; margin-bottom:2rem;">
+        {% if current_user.is_authenticated and current_user.role == 'Client' %}
+        <a href="{{ url_for('client_bp.commission_form') }}" class="nav-btn" style="background:#ff6f61; color:#fff; padding:0.7rem 1.5rem; border-radius:25px;">
+            Request a Commission
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="artwork-gallery" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:2rem;">
+        {% for commission in commissions %}
+        <div class="artwork-card" style="background:#fff; border-radius:12px; padding:1rem; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+            <h3>{{ commission.title }}</h3>
+            <p style="font-size:0.9rem; color: rgba(44,46,58,0.65);">{{ commission.description }}</p>
+            <p style="font-size:0.8rem; color:#888;">Client: {{ commission.client.name }}</p>
+            {% if commission.artist %}
+            <p style="font-size:0.8rem; color:#888;">Assigned Artist: {{ commission.artist.name }}</p>
+            {% endif %}
+            {% if commission.deadline %}
+            <p style="font-size:0.8rem; color:#888;">Deadline: {{ commission.deadline.strftime('%b %d, %Y') }}</p>
+            {% endif %}
+        </div>
+        {% else %}
+        <p style="text-align:center; color: rgba(44,46,58,0.65); grid-column:1/-1;">No commissions available yet.</p>
+        {% endfor %}
+    </div>
+
+</main>
+
+{% endblock %}
+

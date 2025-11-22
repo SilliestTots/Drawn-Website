@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<h2>Admin Dashboard</h2>
+
+<div class="dashboard-grid">
+  <aside class="sidebar" aria-label="Admin navigation">
+    <h3>Navigation</h3>
+    <nav class="admin-nav">
+      <a href="{{ url_for('admin_bp.manage_users') }}">Manage Users</a>
+      <a href="{{ url_for('admin_bp.register_admin') }}">Register New Admin</a>
+    </nav>
+  </aside>
+
+  <section class="main-content">
+    {% block dashboard_main %}
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num">{{ users|length }}</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ users|selectattr('role','equalto','Artist')|list|length }}</div>
+        <div class="stat-label">Artists</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ users|selectattr('role','equalto','Admin')|list|length }}</div>
+        <div class="stat-label">Admins</div>
+      </div>
+    </div>
+
+    {# moved Register New Admin into the sidebar navigation #}
+
+    <h3>All Users</h3>
+    <ul class="dashboard-list user-list">
+        {% for user in users %}
+            <li>
+                <div>
+                  <div class="item-title">{{ user.name }}</div>
+                  <div class="meta">{{ user.role }} • {{ user.email }}</div>
+                </div>
+                <!-- edit button removed; user management is handled via Admin navigation -->
+            </li>
+        {% else %}
+            <li class="empty">No users found.</li>
+        {% endfor %}
+    </ul>
+
+    {% endblock %}
+  </section>
+</div>
+{% endblock %}

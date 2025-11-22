@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ user.name }}'s Profile{% endblock %}
+
+{% block content %}
+<div class="client-profile">
+
+    <!-- Cover Photo -->
+    <div class="cover-photo">
+        <img src="{{ url_for('static', filename=user.cover_photo) }}" alt="Cover Photo" width="100%">
+    </div>
+
+    <!-- Profile Info -->
+    <div class="profile-info">
+        <img class="profile-photo" src="{{ url_for('static', filename=user.profile_photo) }}" alt="Profile Photo" width="150">
+        <h2>{{ user.name }}</h2>
+        {% if user.pronouns %}<p>Pronouns: {{ user.pronouns }}</p>{% endif %}
+        {% if user.bio %}<p>Bio: {{ user.bio }}</p>{% endif %}
+        {% if user.contact %}<p>Contact: {{ user.contact }}</p>{% endif %}
+        <p>Joined: {{ user.join_date.strftime('%B %d, %Y') }}</p>
+
+        <a href="{{ url_for('client_bp.edit_client_profile') }}">Edit Profile</a>
+    </div>
+
+    <!-- Commissions Posted -->
+    <div class="client-commissions">
+        <h3>Commissions Posted</h3>
+        {% if user.commissions_posted %}
+            <ul>
+                {% for c in user.commissions_posted %}
+                    <li>{{ c.title }} - Status: {{ c.status }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No commissions posted yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Orders -->
+    <div class="client-orders">
+        <h3>Orders</h3>
+        {% if user.orders %}
+            <ul>
+                {% for order in user.orders %}
+                    <li>Artwork: {{ order.artwork.title }} - Quantity: {{ order.quantity }} - Status: {{ order.status }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No orders yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

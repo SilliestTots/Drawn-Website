@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Artist Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="fade-in">Artist Dashboard</h2>
+
+<div class="dashboard-grid">
+  <aside class="sidebar" aria-label="Dashboard navigation">
+    <h3>Navigation</h3>
+    <nav>
+      <a href="{{ url_for('artist_bp.artist_profile') }}">View Profile</a>
+      <a href="{{ url_for('artist_bp.edit_artist_profile') }}">Edit Profile</a>
+      <a href="{{ url_for('artist_bp.upload_artwork') }}">Upload Artwork</a>
+      <a href="#">Other Link</a>
+    </nav>
+  </aside>
+
+  <section class="main-content">
+    {% block dashboard_main %}
+        <!-- quick stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-num">{{ artworks|length }}</div>
+                <div class="stat-label">Artworks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num">{{ commissions|length }}</div>
+                <div class="stat-label">Commissions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num">{{ orders|length }}</div>
+                <div class="stat-label">Orders</div>
+            </div>
+        </div>
+
+        <h3 class="fade-in">Your Artworks</h3>
+        <ul class="dashboard-list artworks-list">
+        {% for artwork in artworks %}
+                        <li>
+                                <div class="art-left">
+                                    {% if artwork.image %}
+                                        <img src="{{ url_for('static', filename=artwork.image) }}" alt="{{ artwork.title }}" class="dashboard-thumb">
+                                    {% else %}
+                                        <div class="dashboard-thumb placeholder"></div>
+                                    {% endif %}
+                                </div>
+                                <div class="art-right">
+                                    <div class="art-title">{{ artwork.title }}</div>
+                                    <div class="art-meta">${{ artwork.price }}</div>
+                                </div>
+                        </li>
+        {% else %}
+                        <li class="empty">No artworks yet.</li>
+        {% endfor %}
+    </ul>
+
+    <h3 class="fade-in">Your Commissions</h3>
+        <ul class="dashboard-list commissions-list">
+        {% for c in commissions %}
+                        <li>
+                                <div class="item-title">{{ c.title }}</div>
+                                <div class="item-meta">{{ c.status }} • Budget: ${{ c.budget }} • Deadline: {{ c.deadline.strftime('%Y-%m-%d') if c.deadline else 'N/A' }}</div>
+                        </li>
+        {% else %}
+                        <li class="empty">No commissions taken yet.</li>
+        {% endfor %}
+    </ul>
+
+    <h3 class="fade-in">Orders for Your Artworks</h3>
+        <ul class="dashboard-list orders-list">
+        {% for o in orders %}
+                        <li>
+                                <div class="item-title">{{ o.artwork.title }} — <span class="muted">by {{ o.buyer.name }}</span></div>
+                                <div class="item-meta">Qty: {{ o.quantity }} • Status: {{ o.status }}</div>
+                        </li>
+        {% else %}
+                        <li class="empty">No orders yet.</li>
+        {% endfor %}
+    </ul>
+
+    {% endblock %}
+  </section>
+</div>
+{% endblock %}

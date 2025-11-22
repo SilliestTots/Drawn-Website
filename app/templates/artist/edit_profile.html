@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<h2>Edit Profile</h2>
+<form method="POST" enctype="multipart/form-data" class="fade-in">
+    <label>Name:</label>
+    <input type="text" name="name" value="{{ user.name }}" required><br>
+
+    <label>Bio:</label>
+    <textarea name="bio">{{ user.bio }}</textarea><br>
+
+    <label>Contact:</label>
+    <input type="text" name="contact" value="{{ user.contact }}"><br>
+
+    <label>Pronouns:</label>
+    <input type="text" name="pronouns" value="{{ user.pronouns }}"><br>
+
+    <label>Art Style:</label>
+    <input type="text" name="artstyle" value="{{ user.artstyle }}"><br>
+
+    <label>Social Links:</label>
+    <input type="text" name="social_links" value="{{ user.social_links }}"><br>
+
+   <!-- COVER PHOTO -->
+    <!-- Image previews -->
+    <div class="image-preview-wrap">
+        <img id="coverPreview" class="cover-preview" src="{{ url_for('static', filename=user.cover_photo or 'uploads/defaults/default_cover.jpg') }}" alt="Cover preview">
+        <img id="profilePreview" class="profile-preview" src="{{ url_for('static', filename=user.profile_photo or 'uploads/defaults/default_profile.jpg') }}" alt="Profile preview">
+    </div>
+
+    <!-- COVER PHOTO -->
+    <label class="preview-label">Cover Photo</label>
+    <input id="coverInput" type="file" name="cover_photo" accept="image/*">
+
+    <!-- PROFILE PHOTO -->
+    <label class="preview-label">Profile Photo</label>
+    <input id="profileInput" type="file" name="profile_photo" accept="image/*">
+
+
+    <button type="submit">Update Profile</button>
+</form>
+<script>
+// Image preview handlers
+;(function(){
+    const cover = document.getElementById('coverInput');
+    const profile = document.getElementById('profileInput');
+    const coverPreview = document.getElementById('coverPreview');
+    const profilePreview = document.getElementById('profilePreview');
+
+    if (cover) cover.addEventListener('change', function(e){
+        const f = e.target.files && e.target.files[0];
+        if (!f) return; coverPreview.src = URL.createObjectURL(f);
+    });
+    if (profile) profile.addEventListener('change', function(e){
+        const f = e.target.files && e.target.files[0];
+        if (!f) return; profilePreview.src = URL.createObjectURL(f);
+    });
+})();
+</script>
+{% endblock %}

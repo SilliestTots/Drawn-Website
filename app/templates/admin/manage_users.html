@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+<h2>Manage Users</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Date Joined</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }}</td>
+
+            <td>
+                {% if user.status == 'active' %}
+                    <span style="color: green;">Active</span>
+                {% elif user.status == 'suspended' %}
+                    <span style="color: orange;">Suspended</span>
+                {% elif user.status == 'banned' %}
+                    <span style="color: red;">Banned</span>
+                {% endif %}
+            </td>
+
+            <td>{{ user.join_date.strftime('%B %d, %Y') }}</td>
+
+            <td>
+                {% if user.status != 'banned' %}
+                <a href="{{ url_for('admin_bp.suspend_user', user_id=user.id) }}"
+                   class="btn btn-warning">Suspend</a>
+                <a href="{{ url_for('admin_bp.ban_user', user_id=user.id) }}"
+                   class="btn btn-danger">Ban</a>
+                {% endif %}
+
+                {% if user.status in ['suspended', 'banned'] %}
+                <a href="{{ url_for('admin_bp.unban_user', user_id=user.id) }}"
+                   class="btn btn-success">Unban</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
